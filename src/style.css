@@ -1,2 +1,391 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{font-family:'DM Sans',sans-serif;color:#eef3ff;background:#080d18;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 50% -20%,#14294b 0,#080d18 48%)}button,input,textarea{font:inherit}button{cursor:pointer}.app-shell{min-height:100vh;padding-bottom:92px}.topbar{height:72px;border-bottom:1px solid #1d2b40;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);background:#09111ee8;position:sticky;top:0;z-index:4;backdrop-filter:blur(16px)}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:38px;height:38px;border:1px solid #5a9cff;border-radius:11px;display:grid;place-items:center;color:#80b7ff;font-family:'Space Grotesk';font-weight:700;box-shadow:0 0 20px #2879db33}.brand b{font-family:'Space Grotesk';font-size:12px;letter-spacing:1.5px;display:block}.brand small{font-size:9px;color:#7faeea;letter-spacing:3px}.top-actions{display:flex;align-items:center;gap:15px}.user-email{font-size:11px;color:#8e9db3}.icon-btn{border:1px solid #263a55;background:#101c2d;color:#a9caff;border-radius:10px;padding:9px;display:inline-flex;align-items:center;justify-content:center}.main{width:min(1050px,90%);margin:0 auto;padding:34px 0}.hero{padding:54px 0 46px;max-width:700px}.eyebrow{font-size:9px;letter-spacing:2px;color:#65a8ff;font-weight:700}.hero h1,.auth-card h1{font:600 clamp(34px,6vw,56px)/1.08 'Space Grotesk';margin:14px 0}.hero h1 em{font-style:normal;color:#70adff}.hero p,.muted{color:#91a1b8;line-height:1.7;font-size:13px;max-width:600px}.primary,.secondary{border:0;border-radius:10px;padding:12px 17px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:12px}.primary{background:linear-gradient(110deg,#2878dd,#5ba6ff);color:white;box-shadow:0 8px 24px #1d6ac533}.primary:disabled{opacity:.6}.secondary{background:#13243a;border:1px solid #29496d;color:#b6d5ff}.section-head{display:flex;align-items:center;justify-content:space-between;margin:12px 0 18px}.section-head h2{font:600 25px 'Space Grotesk';margin:6px 0}.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.course-card{text-align:left;padding:0;overflow:hidden;border:1px solid #20334d;border-radius:16px;background:#0d1726;color:inherit;transition:.2s}.course-card:hover{transform:translateY(-3px);border-color:#4a8bd3}.course-art{height:120px;background:linear-gradient(135deg,#142b4b,#0b1524);display:flex;align-items:center;justify-content:space-between;padding:22px;color:#7bb4ff}.course-art span{font:600 11px 'Space Grotesk';letter-spacing:2px}.course-copy{padding:18px}.course-copy h3{font:600 18px 'Space Grotesk';margin:8px 0}.course-copy p,.lesson-info p{font-size:11px;color:#8799b2;line-height:1.6;min-height:34px}.text-link{color:#77b4ff;font-size:11px;font-weight:700;text-decoration:none}.empty-state,.profile-card{border:1px dashed #2a405c;border-radius:16px;padding:42px 20px;text-align:center;color:#81baff}.empty-state h2,.empty-state h3,.profile-card h2{color:#eaf2ff;font-family:'Space Grotesk'}.empty-state p,.profile-card p{color:#8fa1b9;font-size:12px}.lesson-list{display:grid;gap:10px;margin-top:20px}.lesson-card{display:flex;align-items:center;gap:15px;padding:15px;border:1px solid #20334d;border-radius:13px;background:#0d1726}.lesson-number{font:600 18px 'Space Grotesk';color:#5a9de9}.lesson-info{flex:1}.lesson-info b{font-size:13px}.lesson-info p{margin:5px 0 0;min-height:0}.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#0b1422f2;border-top:1px solid #1e3047;display:flex;justify-content:center;gap:clamp(12px,5vw,55px);padding:12px 8px max(12px,env(safe-area-inset-bottom));backdrop-filter:blur(18px)}.bottom-nav button{background:none;border:0;color:#70839d;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;min-width:45px}.bottom-nav button.active{color:#76b4ff}.notice{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#19365a;border:1px solid #3b75b8;color:#e6f2ff;border-radius:10px;padding:11px 15px;font-size:11px;max-width:90%;z-index:8}.notice span{margin-left:12px}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.auth-card{width:min(420px,100%);padding:32px;border:1px solid #233a57;background:#0c1726;border-radius:20px;box-shadow:0 25px 80px #0006}.centered{justify-content:center;margin-bottom:32px}.auth-card h1{font-size:32px}.auth-card form,.panel form{display:grid;gap:14px;margin-top:22px}label{display:grid;gap:7px;color:#9fb0c8;font-size:11px}input,textarea{width:100%;background:#08111e;border:1px solid #293d58;color:#eaf2ff;border-radius:9px;padding:12px;outline:none;font-size:12px}input:focus,textarea:focus{border-color:#5599e7}textarea{resize:vertical;line-height:1.6}.full{width:100%;margin-top:12px}.plain{background:none;border:0;color:#81b9ff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;gap:6px}.notice-inline{color:#8dbbff;font-size:11px}.admin-tag{display:flex;align-items:center;gap:5px;color:#8bbcff;font-size:10px;border:1px solid #345b83;border-radius:20px;padding:6px 9px}.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.panel{background:#0d1726;border:1px solid #223852;border-radius:15px;padding:18px;margin-bottom:14px}.panel h3{font:600 16px 'Space Grotesk';display:flex;align-items:center;gap:8px;margin:0 0 14px}.manage-row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #203149;padding:10px 0;font-size:11px;color:#c8d5e8;gap:10px}.tiny{background:#142b45;border:1px solid #31577e;color:#9dcaff;border-radius:7px;padding:6px 9px;font-size:10px}.subhead{margin-top:22px!important}.security-note{font-size:10px;line-height:1.6;color:#e4bd75;margin-top:16px}pre{white-space:pre-wrap;background:#07101c;padding:14px;border-radius:10px;color:#9bc5ff;font-size:11px}@media(max-width:600px){.main{padding-top:22px}.hero{padding:35px 0}.topbar{padding:0 16px}.user-email{max-width:110px;overflow:hidden;text-overflow:ellipsis}.auth-card{padding:24px}.section-head h2{font-size:22px}}
+/* RT ACADEMY — ADMIN STUDIO */
+
+.admin-page {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+  padding-bottom: 35px;
+}
+
+.admin-heading,
+.panel-title,
+.builder-section-heading,
+.content-section-top,
+.builder-actions,
+.admin-course-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-heading {
+  margin-bottom: 24px;
+}
+
+.admin-heading h2 {
+  margin: 6px 0;
+}
+
+.admin-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid rgba(92, 151, 255, .3);
+  border-radius: 30px;
+  color: #8db9ff;
+  background: rgba(45, 111, 220, .12);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.admin-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 12px;
+  background: rgba(255,255,255,.035);
+  color: inherit;
+  white-space: nowrap;
+}
+
+.admin-tabs button.selected {
+  background: rgba(65, 132, 255, .16);
+  border-color: rgba(91, 151, 255, .5);
+  color: #a9caff;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px;
+  background: rgba(255,255,255,.035);
+}
+
+.admin-stat svg {
+  color: #79aaff;
+}
+
+.admin-stat span,
+.manage-row small,
+.admin-course-details small {
+  color: #8997aa;
+  font-size: 12px;
+}
+
+.admin-stat b {
+  font-size: 24px;
+}
+
+.panel {
+  padding: 20px;
+  margin: 16px 0;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(21,34,54,.96), rgba(10,17,29,.98));
+  box-shadow: 0 12px 35px rgba(0,0,0,.12);
+}
+
+.panel h3 {
+  margin: 0;
+}
+
+.panel-title {
+  margin-bottom: 18px;
+}
+
+.panel-title > svg {
+  color: #80adff;
+  flex-shrink: 0;
+}
+
+.panel form,
+.lesson-studio form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.panel label,
+.lesson-studio label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #c4cfdd;
+  font-size: 13px;
+}
+
+.panel input,
+.panel textarea,
+.lesson-studio input,
+.lesson-studio textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 11px;
+  outline: none;
+  background: #0a1322;
+  color: #f2f6fc;
+  font: inherit;
+}
+
+.panel input:focus,
+.panel textarea:focus,
+.lesson-studio input:focus,
+.lesson-studio textarea:focus {
+  border-color: #609aff;
+  box-shadow: 0 0 0 3px rgba(72,135,255,.1);
+}
+
+.panel textarea,
+.lesson-studio textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.admin-create {
+  border-color: rgba(82,143,255,.25);
+}
+
+.admin-course-row,
+.lesson-admin-row,
+.manage-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.admin-course-row:last-child,
+.lesson-admin-row:last-child,
+.manage-row:last-child {
+  border-bottom: 0;
+}
+
+.admin-course-details,
+.lesson-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-course-details b,
+.lesson-info b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.admin-course-details small,
+.lesson-info small,
+.manage-row small {
+  display: block;
+  margin-top: 5px;
+}
+
+.admin-course-details p {
+  margin: 7px 0 0;
+  color: #94a2b6;
+  font-size: 12px;
+}
+
+.admin-course-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.tiny {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 9px;
+  background: rgba(255,255,255,.05);
+  color: #dce8f8;
+  font-size: 11px;
+}
+
+.lesson-admin-list {
+  margin-top: 12px;
+}
+
+.lesson-admin-row .icon-btn {
+  flex-shrink: 0;
+}
+
+.icon-btn.danger {
+  color: #ff8c96;
+}
+
+.lesson-studio {
+  border-color: rgba(80,145,255,.25);
+}
+
+.lesson-studio .panel-title {
+  margin-top: 18px;
+}
+
+.builder-section-heading {
+  margin-top: 12px;
+  align-items: flex-end;
+}
+
+.builder-section-heading h3 {
+  margin-top: 5px;
+}
+
+.content-section-editor {
+  padding: 16px;
+  border: 1px solid rgba(111,157,224,.2);
+  border-radius: 14px;
+  background: rgba(6,14,27,.65);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.content-section-top {
+  margin-bottom: 2px;
+}
+
+.content-section-top b {
+  color: #9fc3ff;
+  font-size: 13px;
+}
+
+.video-upload-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 17px;
+  border: 1px dashed rgba(105,160,255,.5);
+  border-radius: 14px;
+  background: rgba(55,113,210,.07);
+}
+
+.video-upload-box > svg {
+  color: #83b1ff;
+}
+
+.video-upload-box p {
+  margin: 5px 0;
+  color: #95a5ba;
+  font-size: 12px;
+}
+
+.video-upload-box input {
+  padding: 10px;
+  font-size: 12px;
+}
+
+.upload-selected {
+  overflow-wrap: anywhere;
+  color: #9fc3ff !important;
+}
+
+.builder-actions {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.student-lesson-content {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.student-lesson-content h3 {
+  margin: 16px 0 7px;
+  color: #a9caff;
+}
+
+.student-lesson-content p,
+.student-notes p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
+.student-notes {
+  width: 100%;
+  margin-top: 15px;
+  padding: 14px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: rgba(65,132,255,.09);
+  border: 1px solid rgba(91,151,255,.2);
+}
+
+.student-notes b {
+  color: #a9caff;
+}
+
+.security-note {
+  margin-top: 22px;
+  color: #7e8da2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .admin-stats {
+    gap: 8px;
+  }
+
+  .admin-stat {
+    padding: 12px 10px;
+  }
+
+  .admin-stat b {
+    font-size: 20px;
+  }
+
+  .admin-stat span {
+    font-size: 10px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .admin-course-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-course-actions {
+    justify-content: flex-start;
+  }
+
+  .lesson-admin-row {
+    gap: 7px;
+  }
+
+  .builder-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
