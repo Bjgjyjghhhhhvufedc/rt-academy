@@ -4,9 +4,9 @@ import { createRoot } from 'react-dom/client'
 import { createClient } from '@supabase/supabase-js'
 import {
   Home, BookOpen, ChartNoAxesColumn, UserRound, LockKeyhole,
-  Plus, LogOut, Upload, PlayCircle, CheckCircle2, Menu,
-  Pencil, Trash2, Eye, EyeOff, Video, FileText, Save, X,
-  ChevronRight, LayoutDashboard, BookPlus
+  LogOut, PlayCircle, CheckCircle2, FileText, Save, X,
+  LayoutDashboard, BookPlus, Plus, Pencil, Trash2, Eye,
+  EyeOff, Video, ChevronRight, Upload
 } from 'lucide-react'
 import './style.css'
 
@@ -18,9 +18,7 @@ const supabase = url && key ? createClient(url, key) : null
 const emptyLesson = {
   title: '',
   explanation: '',
-  content: [
-    { heading: '', body: '' }
-  ],
+  content: [{ heading: '', body: '' }],
   notes: '',
   sort_order: 0,
   video_url: '',
@@ -39,7 +37,6 @@ function App() {
   const [authMode, setAuthMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [adminLogin, setAdminLogin] = useState(false)
 
   const isAdmin =
     !!session?.user?.email &&
@@ -61,8 +58,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (!session) return
-    loadCourses()
+    if (session) loadCourses()
   }, [session])
 
   useEffect(() => {
@@ -95,71 +91,78 @@ function App() {
   async function openCourse(course, adminView = false) {
     setSelected(course)
 
-    const query = supabase
+    const { data, error } = await supabase
       .from('lessons')
       .select('*')
       .eq('course_id', course.id)
       .order('sort_order', { ascending: true })
 
-    if (!adminView) query.eq('published', true)
+    if (error) {
+      setNotice(error.message)
+      return
+    }
 
-    const { data, error } = await query
+    const visibleLessons = adminView
+      ? data || []
+      : (data || []).filter(item => item.published)
 
-    if (error) setNotice(error.message)
-    else setLessons(data || [])
+    setLessons(visibleLessons)
 
     if (!adminView) setTab('Learn')
   }
 
   async function signIn(e) {
     e.preventDefault()
-
-    if (!supabase) {
-      setNotice('Supabase is not configured.')
-      return
-    }
+    if (!supabase) return
 
     setLoading(true)
     const { error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password
     })
     setLoading(false)
 
-    setNotice(error ? error.message : 'Signed in.')
+    setNotice(error ? error.message : 'Signed in successfully.')
   }
 
   async function signUp(e) {
     e.preventDefault()
+    if (!supabase) return
 
     setLoading(true)
     const { error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password
     })
     setLoading(false)
 
-    setNotice(
-      error
-        ? error.message
-        : 'Account created. Check your email if confirmation is enabled.'
-    )
+    setNotice(error
+      ? error.message
+      : 'Account created. Check your email if confirmation is enabled.')
   }
 
   async function signOut() {
-    await supabase?.auth.signOut()
+    await supabase.auth.signOut()
     setSelected(null)
+    setLessons([])
     setTab('Home')
   }
 
+  // FIXED: capture the form before awaiting Supabase.
   async function createCourse(e) {
     e.preventDefault()
 
-    const form = new FormData(e.currentTarget)
+    const formElement = e.currentTarget
+    const form = new FormData(formElement)
     const title = form.get('title')?.toString().trim()
     const description = form.get('description')?.toString().trim()
 
-    if (!title) return setNotice('Enter a course name.')
+    if (!title) {
+      setNotice('Enter a course name.')
+      return
+    }
+
+    setLoading(true)
 
     const { error } = await supabase
       .from('courses')
@@ -169,14 +172,49 @@ function App() {
         published: false
       })
 
+    setLoading(false)
+
     if (error) {
       setNotice(error.message)
       return
     }
 
-    e.currentTarget.reset()
+    formElement.reset()
     setNotice('Course created as draft.')
     await loadAdminCourses()
+  }
+
+  async function editCourse(course) {
+    const title = window.prompt('Course name:', course.title)
+    if (title === null) return
+
+    const description = window.prompt(
+      'Course description:',
+      course.description || ''
+    )
+    if (description === null) return
+
+    if (!title.trim()) {
+      setNotice('Course name cannot be empty.')
+      return
+    }
+
+    const { error } = await supabase
+      .from('courses')
+      .update({
+        title: title.trim(),
+        description: description.trim()
+      })
+      .eq('id', course.id)
+
+    if (error) {
+      setNotice(error.message)
+      return
+    }
+
+    setNotice('Course updated.')
+    await loadAdminCourses()
+    await loadCourses()
   }
 
   async function togglePublish(table, item) {
@@ -190,7 +228,9 @@ function App() {
       return
     }
 
-    setNotice(item.published ? 'Moved to draft.' : 'Published successfully.')
+    setNotice(item.published
+      ? 'Moved to draft.'
+      : 'Published successfully.')
 
     if (table === 'courses') {
       await loadAdminCourses()
@@ -200,11 +240,40 @@ function App() {
     }
   }
 
+  async function deleteCourse(course) {
+    if (!window.confirm(
+      `Delete "${course.title}" and its lessons? This cannot be undone.`
+    )) return
+
+    const { error: lessonError } = await supabase
+      .from('lessons')
+      .delete()
+      .eq('course_id', course.id)
+
+    if (lessonError) {
+      setNotice(lessonError.message)
+      return
+    }
+
+    const { error } = await supabase
+      .from('courses')
+      .delete()
+      .eq('id', course.id)
+
+    if (error) {
+      setNotice(error.message)
+      return
+    }
+
+    setSelected(null)
+    setLessons([])
+    setNotice('Course deleted.')
+    await loadAdminCourses()
+    await loadCourses()
+  }
+
   async function deleteLesson(lesson) {
-    const confirmed = window.confirm(
-      `Delete "${lesson.title}"? This cannot be undone.`
-    )
-    if (!confirmed) return
+    if (!window.confirm(`Delete "${lesson.title}"?`)) return
 
     const { error } = await supabase
       .from('lessons')
@@ -231,8 +300,6 @@ function App() {
         setPassword={setPassword}
         mode={authMode}
         setMode={setAuthMode}
-        adminLogin={adminLogin}
-        setAdminLogin={setAdminLogin}
         onSubmit={authMode === 'login' ? signIn : signUp}
         loading={loading}
         notice={notice}
@@ -253,7 +320,7 @@ function App() {
 
         <div className="top-actions">
           <span className="user-email">{session.user.email}</span>
-          <button className="icon-btn" onClick={signOut} title="Sign out">
+          <button className="icon-btn" onClick={signOut}>
             <LogOut size={18} />
           </button>
         </div>
@@ -267,6 +334,8 @@ function App() {
             setSelected={setSelected}
             openCourse={openCourse}
             createCourse={createCourse}
+            editCourse={editCourse}
+            deleteCourse={deleteCourse}
             lessons={lessons}
             togglePublish={togglePublish}
             deleteLesson={deleteLesson}
@@ -285,8 +354,8 @@ function App() {
                     <em>Build your understanding.</em>
                   </h1>
                   <p>
-                    Structured lessons, practical explanations and
-                    topic-based knowledge checks.
+                    Structured educational lessons, practical explanations
+                    and topic-based knowledge checks.
                   </p>
                   <button className="primary" onClick={() => setTab('Learn')}>
                     Explore learning <BookOpen size={16} />
@@ -329,7 +398,6 @@ function App() {
                 ) : (
                   <>
                     <p className="muted">{selected.description}</p>
-
                     <div className="lesson-list">
                       {lessons.map((lesson, i) => (
                         <article className="lesson-card" key={lesson.id}>
@@ -338,20 +406,9 @@ function App() {
                           </div>
                           <div className="lesson-info">
                             <b>{lesson.title}</b>
-                            <p>{lesson.explanation?.slice(0, 120)}</p>
+                            <p>{lesson.explanation}</p>
                           </div>
-                          <button
-                            className="icon-btn"
-                            onClick={() =>
-                              setNotice(
-                                lesson.video_url
-                                  ? 'Your video is available below.'
-                                  : 'This lesson has no video yet.'
-                              )
-                            }
-                          >
-                            <PlayCircle />
-                          </button>
+
                           {lesson.video_url && (
                             <a
                               className="text-link"
@@ -359,20 +416,18 @@ function App() {
                               target="_blank"
                               rel="noreferrer"
                             >
-                              Watch video
+                              <PlayCircle size={16} /> Watch video
                             </a>
                           )}
+
                           {Array.isArray(lesson.content) &&
-                            lesson.content.length > 0 && (
-                              <div className="student-lesson-content">
-                                {lesson.content.map((part, index) => (
-                                  <div key={index}>
-                                    <h3>{part.heading}</h3>
-                                    <p>{part.body}</p>
-                                  </div>
-                                ))}
+                            lesson.content.map((part, index) => (
+                              <div className="student-lesson-content" key={index}>
+                                <h3>{part.heading}</h3>
+                                <p>{part.body}</p>
                               </div>
-                            )}
+                            ))}
+
                           {lesson.notes && (
                             <div className="student-notes">
                               <b>Key notes</b>
@@ -381,6 +436,7 @@ function App() {
                           )}
                         </article>
                       ))}
+
                       {!lessons.length && (
                         <div className="empty-state">
                           <BookOpen size={30} />
@@ -399,8 +455,8 @@ function App() {
                 <ChartNoAxesColumn size={34} />
                 <h2>Your progress</h2>
                 <p>
-                  Completed lessons and quiz results will appear here as
-                  progress tracking is added.
+                  Lesson completion and knowledge-check results
+                  will appear here when progress tracking is added.
                 </p>
               </section>
             )}
@@ -491,7 +547,7 @@ function CourseGrid({ courses, onOpen }) {
     <div className="empty-state">
       <BookOpen size={32} />
       <h3>No published courses yet</h3>
-      <p>Your admin can publish the first course from the Admin section.</p>
+      <p>Your admin can publish the first course from Admin.</p>
     </div>
   )
 }
@@ -502,6 +558,8 @@ function AdminPanel({
   setSelected,
   openCourse,
   createCourse,
+  editCourse,
+  deleteCourse,
   lessons,
   togglePublish,
   deleteLesson,
@@ -529,6 +587,7 @@ function AdminPanel({
     setEditingLesson(null)
     setLesson({
       ...emptyLesson,
+      content: [{ heading: '', body: '' }],
       sort_order: lessons.length
     })
     setVideoFile(null)
@@ -540,10 +599,9 @@ function AdminPanel({
     setLesson({
       title: item.title || '',
       explanation: item.explanation || '',
-      content:
-        Array.isArray(item.content) && item.content.length
-          ? item.content
-          : [{ heading: '', body: '' }],
+      content: Array.isArray(item.content) && item.content.length
+        ? item.content
+        : [{ heading: '', body: '' }],
       notes: item.notes || '',
       sort_order: item.sort_order ?? 0,
       video_url: item.video_url || '',
@@ -599,8 +657,7 @@ function AdminPanel({
 
     if (videoFile) {
       const safeName = videoFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')
-      const filePath =
-        `${selected.id}/${Date.now()}-${safeName}`
+      const filePath = `${selected.id}/${Date.now()}-${safeName}`
 
       const { error: uploadError } = await supabase.storage
         .from('lesson-videos')
@@ -630,18 +687,9 @@ function AdminPanel({
       published: editingLesson ? lesson.published : false
     }
 
-    let result
-
-    if (editingLesson) {
-      result = await supabase
-        .from('lessons')
-        .update(payload)
-        .eq('id', editingLesson.id)
-    } else {
-      result = await supabase
-        .from('lessons')
-        .insert(payload)
-    }
+    const result = editingLesson
+      ? await supabase.from('lessons').update(payload).eq('id', editingLesson.id)
+      : await supabase.from('lessons').insert(payload)
 
     setSaving(false)
 
@@ -650,11 +698,9 @@ function AdminPanel({
       return
     }
 
-    alert(
-      editingLesson
-        ? 'Lesson updated successfully.'
-        : 'Lesson saved as draft.'
-    )
+    alert(editingLesson
+      ? 'Lesson updated successfully.'
+      : 'Lesson saved as draft.')
 
     setLesson(emptyLesson)
     setEditingLesson(null)
@@ -694,35 +740,17 @@ function AdminPanel({
         </button>
       </div>
 
-      {view === 'dashboard' && (
-        <>
-          <div className="admin-stats">
-            <div className="admin-stat">
-              <BookOpen size={20} />
-              <span>Total courses</span>
-              <b>{courses.length}</b>
-            </div>
-            <div className="admin-stat">
-              <CheckCircle2 size={20} />
-              <span>Published</span>
-              <b>{publishedCount}</b>
-            </div>
-            <div className="admin-stat">
-              <FileText size={20} />
-              <span>Drafts</span>
-              <b>{draftCount}</b>
-            </div>
-          </div>
+      {view === 'dashboard' && ( <> <div className="admin-stats"> <div className="admin-stat"> <BookOpen size={20} /> <span>Total courses</span> <b>{courses.length}</b> </div> <div className="admin-stat"> <CheckCircle2 size={20} /> <span>Published</span> <b>{publishedCount}</b> </div> <div className="admin-stat"> <FileText size={20} /> <span>Drafts</span> <b>{draftCount}</b> </div> </div> <div className="panel admin-create"> <div className="panel-title"> <div> <span className="eyebrow">NEW CONTENT</span> <h3>Create a course</h3> </div> <BookPlus size={23} /> </div> <form onSubmit={createCourse}> <label> Course name <input name="title" placeholder="e.g. Market Structure" required /> </label> <label> Course description <textarea name="description" rows="3" placeholder="What will students learn?" /> </label> <button className="primary" type="submit"> <Plus size={16} /> Create course </button> </form> </div> <div className="panel"> <h3>Recent courses</h3> {courses.slice(0, 5).map(course => ( <div className="admin-course-row" key={course.id}> <div className="admin-course-details"> <b>{course.title}</b> <small>{course.published ? 'Published' : 'Draft'}</small> </div> <button className="tiny" onClick={() => chooseCourse(course)}> Manage <ChevronRight size={14} /> </button> </div> ))} {!courses.length && <p className="muted">No courses created yet.</p>} </div> </> )} {view === 'courses' && ( <div className="panel"> <div className="panel-title"> <h3>Manage all courses</h3> <BookOpen size={22} /> </div> {courses.map(course => ( <div className="admin-course-row" key={course.id}> <div className="admin-course-details"> <b>{course.title}</b> <small>{course.published ? 'Published' : 'Draft'}</small> <p>{course.description}</p> </div> <div className="admin-course-actions"> <button className="tiny" onClick={() => chooseCourse(course)}> Open </button> <button className="tiny" onClick={() => editCourse(course)}> <Pencil size={13} /> Edit </button> <button className="tiny" onClick={() => togglePublish('courses', course)} > {course.published ? <EyeOff size={13} /> : <Eye size={13} />} {course.published ? 'Unpublish' : 'Publish'} </button> <button className="tiny" onClick={() => deleteCourse(course)} > <Trash2 size={13} /> </button> </div> </div> ))} {!courses.length && <p className="muted">No courses yet.</p>} </div> )} {view === 'lessons' && selected && ( <> <div className="panel"> <div className="panel-title"> <div> <span className="eyebrow">SELECTED COURSE</span> <h3>{selected.title}</h3> </div> <button className="tiny" onClick={() => setView('courses')}> Back </button> </div> <button className="primary" onClick={startNewLesson}> <Plus size={16} /> Add new lesson </button> <div className="lesson-admin-list"> {lessons.map((item, i) => ( <div className="lesson-admin-row" key={item.id}> <div className="lesson-number"> {String(i + 1).padStart(2, '0')} </div> <div className="lesson-info"> <b>{item.title}</b> <small>{item.published ? 'Published' : 'Draft'}</small> </div> <button className="tiny" onClick={() => editLesson(item)}> <Pencil size={13} /> </button> <button className="tiny" onClick={() => togglePublish('lessons', item)} > {item.published ? <EyeOff size={13} /> : <Eye size={13} />} </button> <button className="icon-btn danger" onClick={() => deleteLesson(item)} > <Trash2 size={15} /> </button> </div> ))} {!lessons.length && ( <p className="muted">No lessons yet. Add your first lesson.</p> )} </div> </div> </> )} {view === 'builder' && selected && ( <div className="panel lesson-studio"> <div className="panel-title"> <div> <span className="eyebrow">LESSON STUDIO</span> <h3>{editingLesson ? 'Edit lesson' : 'Create lesson'}</h3> <p className="muted">{selected.title}</p> </div> <button className="icon-btn" onClick={() => setView('lessons')}> <X size={18} /> </button> </div> <form onSubmit={saveLesson}> <label> Lesson title <input value={lesson.title} onChange={e => updateLesson('title', e.target.value)} placeholder="Enter lesson title" required /> </label> <label> Short description <textarea rows="3" value={lesson.explanation} onChange={e => updateLesson('explanation', e.target.value)} placeholder="Explain what this lesson covers..." /> </label> <div className="builder-section-heading"> <div> <span className="eyebrow">LESSON CONTENT</span> <h3>Learning sections</h3> </div> <button type="button" className="tiny" onClick={addSection}> <Plus size={14} /> Add section </button> </div> {lesson.content.map((part, index) => ( <div className="content-section-editor" key={index}> <div className="content-section-top"> <b>Section {index + 1}</b> <button type="button" className="tiny" onClick={() => removeSection(index)} disabled={lesson.content.length === 1} > <Trash2 size={13} /> Remove </button> </div> <label> Section heading <input value={part.heading} onChange={e => updateSection(index, 'heading', e.target.value) } placeholder="e.g. What is market structure?" /> </label> <label> Explanation <textarea rows="5" value={part.body} onChange={e => updateSection(index, 'body', e.target.value) } placeholder="Write your explanation here..." /> </label> </div> ))} <label> Key notes and examples <textarea rows="5" value={lesson.notes} onChange={e => updateLesson('notes', e.target.value)} placeholder="Add examples, important notes and key takeaways..." /> </label> <div className="builder-section-heading"> <div> <span className="eyebrow">VIDEO MATERIAL</span> <h3>Recorded lesson</h3> </div> <Video size={22} /> </div> <div className="video-upload-box"> <Upload size={25} /> <p>Select a recorded video from your phone.</p> <input type="file" accept="video/*" onChange={e => setVideoFile(e.target.files?.[0] || null)} /> {videoFile && ( <p className="upload-selected"> Selected: {videoFile.name} </p> )} {lesson.video_url && !videoFile && ( <p className="upload-selected">An existing video is attached.</p> )} </div> <label> Lesson order <input type="number" min="0" value={lesson.sort_order} onChange={e => updateLesson('sort_order', e.target.value)} /> </label> {editingLesson && ( <label> <span>Lesson visibility</span> <select value={lesson.published ? 'published' : 'draft'} onChange={e => updateLesson('published', e.target.value === 'published') } > <option value="draft">Draft</option> <option value="published">Published</option> </select> </label> )} <div className="builder-actions"> <button type="button" className="secondary" onClick={() => setView('lessons')} > Cancel </button> <button className="primary" type="submit" disabled={saving}> <Save size={16} /> {saving ? 'Saving...' : editingLesson ? 'Update lesson' : 'Save as draft'} </button> </div> </form> </div> )} {notice && <p className="notice-inline">{notice}</p>} <p className="security-note"> Owner controls are available only to the configured administrator account. Keep your Supabase access policies enabled. </p></section>
+)}
+function Auth({email, setEmail, password, setPassword,mode, setMode, onSubmit, loading, notice}) {return (
+RT
+RIWAZIOS TRADESACADEMY
 
-          <div className="panel admin-create">
-            <div className="panel-title">
-              <div>
-                <span className="eyebrow">NEW CONTENT</span>
-                <h3>Create a course</h3>
-              </div>
-              <BookPlus size={23} />
-            </div>
+<span className="eyebrow">YOUR LEARNING SPACE</span> <h1>{mode === 'login' ? 'Welcome back.' : 'Create account.'}</h1> <p className="muted"> Sign in to access your academy learning dashboard. </p> <form onSubmit={onSubmit}> <label> Email address <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required /> </label> <label> Password <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter password" minLength="6" required /> </label> <button className="primary full" disabled={loading}> {loading ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Create account'} </button> </form> {notice && <p className="notice-inline">{notice}</p>} <button className="plain full" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} > {mode === 'login' ? 'New student? Create an account' : 'Already registered? Sign in'} </button> </div></div>
+)}
+function Setup() {return (
+RT Academy setup
+Supabase configuration is missing. Check your Netlify environmentvariables for VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
+)}
 
-            <form onSubmit={createCourse}>
-              <label>
-                Course n
+createRoot(document.getElementById('root')).render()
